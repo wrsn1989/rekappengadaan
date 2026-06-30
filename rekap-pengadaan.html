@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Pengadaan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1623;
+    --surface:#18212f;
+    --surface-2:#1f2a3a;
+    --line:#2a3648;
+    --text:#e8edf4;
+    --muted:#8595aa;
+    --accent:#3ddc97;
+    --accent-soft:rgba(61,220,151,.12);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding:48px 24px 64px;
+    background-image:radial-gradient(circle at 15% 0%,rgba(61,220,151,.06),transparent 40%);
+  }
+  .wrap{max-width:880px;margin:0 auto}
+
+  header{margin-bottom:40px}
+  .eyebrow{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:10px;
+  }
+  h1{
+    font-family:'Sora',sans-serif;font-weight:700;
+    font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.02em;
+  }
+  .sub{color:var(--muted);margin-top:10px;font-size:15px}
+  .clock{
+    font-family:'Sora',sans-serif;font-variant-numeric:tabular-nums;
+    color:var(--text);font-weight:500;
+  }
+
+  .grid{display:grid;gap:14px}
+
+  .card{
+    display:flex;align-items:center;gap:18px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 22px;
+    text-decoration:none;color:inherit;
+    transition:transform .15s ease,border-color .15s ease,background .15s ease;
+  }
+  .card:hover{
+    transform:translateY(-2px);
+    border-color:var(--accent);
+    background:var(--surface-2);
+  }
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  .num{
+    font-family:'Sora',sans-serif;font-weight:700;font-size:15px;
+    width:42px;height:42px;flex-shrink:0;
+    display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:10px;
+  }
+  .body{flex:1;min-width:0}
+  .title{font-family:'Sora',sans-serif;font-weight:600;font-size:16px;line-height:1.3}
+  .meta{color:var(--muted);font-size:13px;margin-top:3px}
+  .arrow{color:var(--muted);font-size:20px;flex-shrink:0;transition:color .15s,transform .15s}
+  .card:hover .arrow{color:var(--accent);transform:translateX(3px)}
+
+  footer{
+    margin-top:40px;padding-top:20px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+  }
+  @media (max-width:520px){
+    .card{padding:16px 18px;gap:14px}
+    .meta{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Dashboard Kerja</div>
+    <h1>Pengadaan &amp; Monitoring</h1>
+    <p class="sub">Akses cepat ke seluruh sheet kerja. <span class="clock" id="clock"></span></p>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <span>Akses dilindungi izin Google Drive masing-masing sheet.</span>
+    <span id="count"></span>
+  </footer>
+</div>
+
+<script>
+const links = [
+  { title:"Rekap Pengadaan Berjalan", meta:"Status pengadaan aktif", url:"https://docs.google.com/spreadsheets/d/1fxr-9U5rFFvg8s-T9k7C_FJq5IIPWP8H2dYKgLvEBkI/edit?usp=sharing" },
+  { title:"Monitoring Hutang", meta:"Pemantauan kewajiban", url:"https://docs.google.com/spreadsheets/d/1wvQNQDNCvbIFzRpxd7cLzuNeGmye4xZIzMG3yuNZl50/edit?usp=sharing" },
+  { title:"Monitoring SPK", meta:"Surat Perintah Kerja", url:"https://docs.google.com/spreadsheets/d/1dBdMS3a_G4XHWIecFBB1bb5CD0tRGpbK7hGOaGtJwC8/edit?usp=sharing" },
+  { title:"Monitoring Pengajuan RS Salak", meta:"Pengajuan unit RS Salak", url:"https://docs.google.com/spreadsheets/d/1MHben-DZQKmsXBursB7UW6iD-4occmnKnFSKddzUr_U/edit?usp=sharing" },
+  { title:"Rekap Pengadaan Sesuai Laplaggar", meta:"Laporan pelaksanaan anggaran", url:"https://docs.google.com/spreadsheets/d/1yUsmxXj9IXXnYtFWaq1ccwv99M8s8AD0SN9X1l9ILWk/edit?usp=sharing" }
+];
+
+const grid = document.getElementById('grid');
+links.forEach((l,i)=>{
+  const a = document.createElement('a');
+  a.className = 'card';
+  a.href = l.url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.innerHTML = `
+    <span class="num">${String(i+1).padStart(2,'0')}</span>
+    <span class="body">
+      <span class="title">${l.title}</span>
+      <span class="meta">${l.meta}</span>
+    </span>
+    <span class="arrow">&rarr;</span>`;
+  grid.appendChild(a);
+});
+document.getElementById('count').textContent = links.length + ' sheet';
+
+function tick(){
+  const now = new Date();
+  const opt = { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' };
+  document.getElementById('clock').textContent = '· ' + now.toLocaleString('id-ID', opt) + ' WIB';
+}
+tick(); setInterval(tick,30000);
+</script>
+</body>
+</html>
